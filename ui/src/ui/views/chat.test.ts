@@ -1602,10 +1602,12 @@ describe("chat view", () => {
     expect(container.textContent).toContain("Streamed demo");
     expect(container.textContent).toContain("Done.");
     expect(
-      Array.from(container.querySelectorAll(".chat-tool-msg-summary__label")).map((node) =>
-        node.textContent?.trim(),
-      ),
-    ).toContain("Tool output");
+      Array.from(
+        container.querySelectorAll(
+          ".chat-tool-msg-summary__names--friendly, .chat-tool-msg-summary__names",
+        ),
+      ).map((node) => node.textContent?.trim()),
+    ).toEqual(expect.arrayContaining([expect.stringMatching(/Canvas|canvas/i)]));
   });
 
   it("opens generic tool details instead of a canvas preview from tool rows", async () => {

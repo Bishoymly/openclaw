@@ -4,7 +4,7 @@ import { resolveCanvasIframeUrl } from "../canvas-url.ts";
 import { resolveEmbedSandbox, type EmbedSandboxMode } from "../embed-sandbox.ts";
 import { icons } from "../icons.ts";
 import type { SidebarContent } from "../sidebar-content.ts";
-import { formatToolDetail, resolveToolDisplay } from "../tool-display.ts";
+import { formatToolDetail, formatToolUiHeadline, resolveToolDisplay } from "../tool-display.ts";
 import type { ToolCard } from "../types/chat-types.ts";
 import { extractTextCached } from "./message-extract.ts";
 import { isToolResultMessage } from "./message-normalizer.ts";
@@ -376,11 +376,10 @@ function renderToolDataBlock(params: {
 
 function renderCollapsedToolSummary(params: {
   label: string;
-  name: string;
   expanded: boolean;
   onToggleExpanded: () => void;
 }) {
-  const { label, name, expanded, onToggleExpanded } = params;
+  const { label, expanded, onToggleExpanded } = params;
   return html`
     <button
       class="chat-tool-msg-summary"
@@ -389,8 +388,7 @@ function renderCollapsedToolSummary(params: {
       @click=${() => onToggleExpanded()}
     >
       <span class="chat-tool-msg-summary__icon">${icons.zap}</span>
-      <span class="chat-tool-msg-summary__label">${label}</span>
-      <span class="chat-tool-msg-summary__names">${name}</span>
+      <span class="chat-tool-msg-summary__names">${label}</span>
     </button>
   `;
 }
@@ -406,8 +404,7 @@ export function renderToolCard(
     allowExternalEmbedUrls?: boolean;
   },
 ) {
-  const hasOutput = Boolean(card.outputText?.trim());
-  const previewLabel = hasOutput ? "Tool output" : "Tool call";
+  const headline = formatToolUiHeadline({ name: card.name, args: card.args });
 
   return html`
     <div
@@ -416,8 +413,7 @@ export function renderToolCard(
         : ""}"
     >
       ${renderCollapsedToolSummary({
-        label: previewLabel,
-        name: card.name,
+        label: headline,
         expanded: opts.expanded,
         onToggleExpanded: () => opts.onToggleExpanded(card.id),
       })}

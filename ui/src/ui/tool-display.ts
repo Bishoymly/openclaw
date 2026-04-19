@@ -153,3 +153,41 @@ export function resolveToolDisplay(params: {
 export function formatToolDetail(display: ToolDisplay): string | undefined {
   return formatToolDetailText(display.detail, { prefixWithWith: true });
 }
+
+const TOOL_UI_HEADLINE_MAX_CHARS = 140;
+
+/**
+ * One-line summary for collapsed tool rows (matches expanded card semantics from
+ * {@link resolveToolDisplay} / {@link formatToolDetail}).
+ */
+export function formatToolUiHeadline(params: {
+  name?: string;
+  args?: unknown;
+  meta?: string;
+}): string {
+  const display = resolveToolDisplay(params);
+  const detail = formatToolDetail(display);
+  let out: string;
+  if (detail) {
+    const shortDetail = detail.startsWith("with ") ? detail.slice(5).trim() : detail;
+    out = shortDetail ? `${display.label} · ${shortDetail}` : display.label;
+  } else {
+    out = display.label;
+  }
+  if (out.length <= TOOL_UI_HEADLINE_MAX_CHARS) {
+    return out;
+  }
+  return `${out.slice(0, Math.max(0, TOOL_UI_HEADLINE_MAX_CHARS - 1))}…`;
+}
+
+/**
+ * Friendly titles for multiple tools in one message (comma-separated).
+ */
+export function formatToolUiHeadlineList(cards: Array<{ name: string; args?: unknown }>): string {
+  const headlines = cards.map((c) => formatToolUiHeadline({ name: c.name, args: c.args }));
+  const unique = [...new Set(headlines)];
+  if (unique.length <= 3) {
+    return unique.join(", ");
+  }
+  return `${unique.slice(0, 2).join(", ")} +${unique.length - 2} more`;
+}
