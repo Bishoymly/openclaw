@@ -324,7 +324,7 @@ describe("tool-cards", () => {
     expect(container.textContent).not.toContain("No output");
   });
 
-  it("labels collapsed tool calls as tool call", () => {
+  it("shows a friendly headline on collapsed tool rows", () => {
     const container = document.createElement("div");
     render(
       renderToolCard(
@@ -339,7 +339,7 @@ describe("tool-cards", () => {
       container,
     );
 
-    expect(container.textContent).toContain("Tool call");
+    expect(container.textContent).toContain("Sub-agent");
     expect(container.textContent).not.toContain("Tool input");
     const summaryButton = container.querySelector("button.chat-tool-msg-summary");
     expect(summaryButton).not.toBeNull();
